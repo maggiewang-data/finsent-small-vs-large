@@ -1,0 +1,8 @@
+numpy>=1.26
+scikit-learn>=1.4
+matplotlib>=3.8
+huggingface_hub>=0.23
+anthropic>=0.40
+torch>=2.2
+transformers>=4.44
+pytest>=8

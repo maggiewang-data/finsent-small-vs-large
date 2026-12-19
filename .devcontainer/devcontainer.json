@@ -1,0 +1,6 @@
+{
+  "name": "finsent",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "hostRequirements": { "cpus": 4 },
+  "postCreateCommand": "pip install --index-url https://download.pytorch.org/whl/cpu torch && pip install -r requirements.txt"
+}
