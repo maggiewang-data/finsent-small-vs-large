@@ -6,6 +6,6 @@ Test labels: {'negative': 77, 'neutral': 380, 'positive': 175}
 [baseline] macro-F1 0.737
 [distilbert] reused earlier run: macro-F1 0.884
 [claude-haiku-5-5_0shot] classifying 632 test sentences ...
-[claude-haiku-5-5_0shot] macro-F1 0.826  (unparsed: 69)
+[claude-haiku-5-5_0shot] macro-F1 0.867  (unparsed: 0)
 
 Done. See results/report.md
