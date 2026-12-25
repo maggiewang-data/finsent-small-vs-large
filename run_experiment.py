@@ -149,6 +149,7 @@ def main():
         tin = sum(r["input_tokens"] for r in llm_rows)
         tout = sum(r["output_tokens"] for r in llm_rows)
         extra = {"unparsed_replies": unparsed, "errors": sum("error" in r for r in llm_rows),
+                 "hit_max_tokens": sum(r.get("stop_reason") == "max_tokens" for r in llm_rows),
                  "mean_latency_s": round(float(np.mean(lat)), 3) if lat else None,
                  "input_tokens_per_1k": round(tin / len(sx) * 1000),
                  "output_tokens_per_1k": round(tout / len(sx) * 1000)}
@@ -266,7 +267,7 @@ def write_report(meta, results, comparisons, curve):
     for r in results:
         bits = [f"{k}: {r[k]}" for k in ("train_seconds", "seconds_per_1k_sentences", "device", "mean_latency_s",
                                          "input_tokens_per_1k", "output_tokens_per_1k", "usd_per_1k_sentences",
-                                         "unparsed_replies", "temperature", "ece_before_temperature") if k in r]
+                                         "unparsed_replies", "hit_max_tokens", "temperature", "ece_before_temperature") if k in r]
         lines.append(f"- **{r['model']}**: " + ", ".join(bits))
     if curve:
         lines += ["", "## Learning curve (test macro-F1)", "", "| n train | TF-IDF | DistilBERT |", "|---|---|---|"]
