@@ -50,7 +50,24 @@ Outputs land in `results/`: `report.md`, `metrics.json`, `predictions.csv`,
 
 ## Results
 
-_Filled in from `results/report.md` after the full run._
+Test set: 632 held-out sentences (77 negative, 380 neutral, 175 positive). Full numbers in `results/report.md` and `results/metrics.json`.
+
+| Model | Accuracy (95% CI) | Macro-F1 (95% CI) | F1 neg / neu / pos | ECE |
+|---|---|---|---|---|
+| TF-IDF + logistic regression | 0.780 [0.747, 0.812] | 0.737 [0.696, 0.778] | 0.68 / 0.84 / 0.69 | 0.046 |
+| DistilBERT, fine-tuned (66M params) | **0.899** [0.873, 0.921] | **0.884** [0.853, 0.910] | 0.88 / 0.93 / 0.85 | **0.023** |
+| Claude Haiku 5.5, zero-shot | 0.878 | 0.867 [0.836, 0.896] | 0.88 / 0.90 / 0.82 | 0.051 |
+
+**Paired bootstrap on macro-F1 (same sentences):**
+- DistilBERT − TF-IDF: **+0.147**, 95% CI [0.108, 0.184]: a real gain, largest on negatives (0.68 → 0.88).
+- Claude − TF-IDF: **+0.130**, 95% CI [0.086, 0.175].
+- DistilBERT − Claude: **+0.017**, 95% CI [−0.018, 0.052]: **statistically tied.**
+
+**Findings**
+1. **A 66M-parameter model trained on ~2,900 labeled sentences ties a frontier LLM used zero-shot** on this task. The point estimate favors DistilBERT, but the interval includes zero, so I don't claim it is better.
+2. **Its confidence is more trustworthy.** After temperature scaling (T = 1.8, fit on validation), DistilBERT's calibration error is 0.023 vs. 0.051 for Claude's self-reported confidence. Raw DistilBERT was overconfident (ECE 0.077); scaling fixed that without changing a single prediction. For routing ("send anything under 70% to a human"), that difference matters more than a point of accuracy.
+3. **Costs pull in opposite directions.** DistilBERT needed labeled data and 35 minutes of CPU training, then runs locally with no per-call cost and no data leaving the machine. Claude needed no training data but used about 190 input and 32 output tokens per sentence.
+4. **A bug worth recording.** In the first Claude run I capped replies at 60 tokens. Claude Haiku 5.5 sometimes reasons briefly before answering, and 69 of 632 replies (11%) hit the cap with no label, which pushed its score down to 0.826. Raising the cap to 1,024 gave 0 unreadable replies. The first run's raw replies are kept in `results/llm_cache_first_run_60tok.jsonl`. Lesson: count truncated replies before comparing models.
 
 ## Limits
 
