@@ -67,13 +67,16 @@ def parse_reply(reply: str) -> tuple[int | None, float | None]:
 
 class ClaudeClassifier:
     def __init__(self, model: str = "claude-haiku-5-5", shots: list[Example] | None = None,
-                 cache_path: str | Path = "results/llm_cache.jsonl", client=None, workers: int = 4):
+                 cache_path: str | Path = "results/llm_cache.jsonl", client=None, workers: int = 4,
+                 max_tokens: int = 1024):
         if client is None:
             import anthropic
             client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
         self.client, self.model, self.shots = client, model, shots or []
         self.name = f"{model}_{len(self.shots)}shot"
-        self.cache_path, self.workers = Path(cache_path), workers
+        # max_tokens must leave room for any reasoning the model does before the JSON:
+        # a 60-token cap cut off 11% of replies in the first run (all empty, stop_reason max_tokens).
+        self.cache_path, self.workers, self.max_tokens = Path(cache_path), workers, max_tokens
         self.cache: dict[str, dict] = {}
         if self.cache_path.exists():
             for line in self.cache_path.read_text().splitlines():
@@ -81,14 +84,14 @@ class ClaudeClassifier:
                 self.cache[row["key"]] = row
 
     def _key(self, text: str) -> str:
-        return hashlib.sha256(f"{self.model}|{len(self.shots)}|{text}".encode()).hexdigest()[:16]
+        return hashlib.sha256(f"{self.model}|{len(self.shots)}|{self.max_tokens}|{text}".encode()).hexdigest()[:16]
 
     def _call(self, text: str, retries: int = 4) -> dict:
         for attempt in range(retries):
             try:
                 t0 = time.perf_counter()
                 resp = self.client.messages.create(
-                    model=self.model, max_tokens=60, system=SYSTEM,
+                    model=self.model, max_tokens=self.max_tokens, system=SYSTEM,
                     messages=build_messages(text, self.shots),
                 )
                 reply = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
@@ -97,6 +100,7 @@ class ClaudeClassifier:
                     "latency_s": round(time.perf_counter() - t0, 3),
                     "input_tokens": resp.usage.input_tokens,
                     "output_tokens": resp.usage.output_tokens,
+                    "stop_reason": getattr(resp, "stop_reason", None),
                 }
             except Exception as err:  # rate limits / overload: back off and retry
                 if attempt == retries - 1:
