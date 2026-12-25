@@ -86,8 +86,8 @@
           126
         ]
       ],
-      "train_seconds": 4.58,
-      "seconds_per_1k_sentences": 0.105
+      "train_seconds": 2.02,
+      "seconds_per_1k_sentences": 0.075
     },
     {
       "model": "distilbert_finetuned",
@@ -187,7 +187,76 @@
           "train_loss": 0.0492,
           "val_macro_f1": 0.8831
         }
-      ]
+      ],
+      "reused_from_earlier_run": true
+    },
+    {
+      "model": "claude-haiku-5-5_0shot",
+      "accuracy": 0.8512658227848101,
+      "accuracy_ci95": [
+        0.8243275316455696,
+        0.8781645569620253
+      ],
+      "macro_f1": 0.8258836924937637,
+      "macro_f1_ci95": [
+        0.7914234289614925,
+        0.8589081107073319
+      ],
+      "f1_per_class": {
+        "negative": 0.8299319727891157,
+        "neutral": 0.8864734299516909,
+        "positive": 0.7612456747404844
+      },
+      "confusion": [
+        [
+          61,
+          16,
+          0
+        ],
+        [
+          9,
+          367,
+          4
+        ],
+        [
+          0,
+          65,
+          110
+        ]
+      ],
+      "ece": 0.06033227848101267,
+      "reliability": [
+        [
+          0.33999999999999997,
+          0.5277777777777778,
+          72
+        ],
+        [
+          0.6266666666666666,
+          0.6666666666666666,
+          9
+        ],
+        [
+          0.7705681818181819,
+          0.7727272727272727,
+          176
+        ],
+        [
+          0.8742028985507245,
+          0.9384057971014492,
+          276
+        ],
+        [
+          0.9378787878787879,
+          1.0,
+          99
+        ]
+      ],
+      "unparsed_replies": 69,
+      "errors": 0,
+      "mean_latency_s": 0.507,
+      "input_tokens_per_1k": 191658,
+      "output_tokens_per_1k": 23570
     }
   ],
   "comparisons": [
@@ -200,6 +269,26 @@
         -0.10842622022059399
       ],
       "share_a_not_better": 1.0
+    },
+    {
+      "a": "tfidf_logreg",
+      "b": "claude-haiku-5-5_0shot",
+      "macro_f1_diff": -0.0889742170416461,
+      "ci95": [
+        -0.13353767728812385,
+        -0.043781009063924056
+      ],
+      "share_a_not_better": 1.0
+    },
+    {
+      "a": "distilbert_finetuned",
+      "b": "claude-haiku-5-5_0shot",
+      "macro_f1_diff": 0.05769456460476574,
+      "ci95": [
+        0.018635377603226734,
+        0.09625630542132425
+      ],
+      "share_a_not_better": 0.0005
     }
   ],
   "learning_curve": []
