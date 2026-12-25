@@ -60,6 +60,8 @@ def main():
     ap.add_argument("--few-shot", type=int, default=0, help="examples per class from TRAIN (0 = zero-shot)")
     ap.add_argument("--skip-llm", action="store_true")
     ap.add_argument("--skip-transformer", action="store_true")
+    ap.add_argument("--reuse-transformer", action="store_true",
+                    help="reuse DistilBERT results saved in results/ by an earlier run instead of retraining")
     ap.add_argument("--learning-curve", action="store_true")
     ap.add_argument("--fast", action="store_true", help="tiny subset, 1 epoch: checks the pipeline end to end")
     ap.add_argument("--price-in", type=float, default=None, help="LLM $ per million input tokens (optional)")
@@ -96,7 +98,19 @@ def main():
 
     # 2. Fine-tuned small transformer
     ft = None
-    if not args.skip_transformer:
+    if args.reuse_transformer:
+        # Same seed -> same test split, so the saved predictions line up sentence by sentence.
+        prev = json.loads((OUT / "metrics.json").read_text())
+        row = next(r for r in prev["results"] if r["model"] == "distilbert_finetuned")
+        with (OUT / "predictions.csv").open(newline="") as f:
+            saved = list(csv.DictReader(f))
+        if [r["text"] for r in saved] != sx:
+            raise SystemExit("saved predictions do not match this test split; retrain instead")
+        preds["distilbert_finetuned"] = np.array([LABELS.index(r["distilbert_finetuned"]) for r in saved])
+        row["reused_from_earlier_run"] = True
+        results.append(row)
+        print(f"[distilbert] reused earlier run: macro-F1 {row['macro_f1']:.3f}")
+    elif not args.skip_transformer:
         from finsent.transformer import fine_tune
         print("[distilbert] fine-tuning ...")
         ft = fine_tune(tx, ty, vx, vy, epochs=args.epochs, seed=args.seed)
